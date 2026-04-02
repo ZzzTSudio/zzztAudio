@@ -213,14 +213,9 @@ td_threshold_dbfs=-30
 td_confirm_frames=3
 td_release_frames=2
 
-[Chain]
-#plugin=AFC
-#plugin=TD
-#plugin=RNNoise
-#plugin=WebRTCNS
-#plugin=VAD
-plugin=DynEQ
-#plugin=MultiDyn
-#plugin=DRC
-#plugin=AGC
-#plugin=RS
+[DRB]
+drb_bypass=0
+drb_strength=0.1
+drb_noise_smooth=0.92
+
+
