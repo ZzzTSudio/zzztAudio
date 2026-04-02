@@ -1,5 +1,7 @@
 #include "../../include/zzztAudio_algorithm/ms2_plc_process.h"
+#include "../../include/zzztAudio_param_load.h"
 
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -157,6 +159,8 @@ void ms2_plc_config_reset(MS2PlcConfig *config, int sample_rate, int frame_ms)
 	memset(config, 0, sizeof(*config));
 	config->sample_rate = sample_rate;
 	config->frame_ms = frame_ms;
+	config->channel_count = 1;
+	config->bypass = false;
 	config->transition_delay_ms = MS2_PLC_DEFAULT_TRANSITION_DELAY_MS;
 	config->plc_buffer_ms = MS2_PLC_DEFAULT_PLC_BUFFER_MS;
 	config->plc_decrease_start_ms = MS2_PLC_DEFAULT_PLC_DECREASE_START_MS;
@@ -382,6 +386,14 @@ size_t ms2_plc_process_frame(MS2PlcState *state, const int16_t *input_frame, int
 		return 0;
 	}
 
+	if (state->config.bypass) {
+		if (!input_frame) {
+			return 0;
+		}
+		memcpy(output_frame, input_frame, sample_nbr * sizeof(int16_t));
+		return sample_nbr;
+	}
+
 	if (loss_flag) {
 		ms2_plc_generate_samples(state, output_frame, (uint16_t)sample_nbr);
 		ms2_plc_update_plc_buffer(state, output_frame, sample_nbr);
@@ -447,4 +459,158 @@ int ms2_plc_load_loss_flags(const char *path, int **flags, size_t *count)
 	*flags = values;
 	*count = used;
 	return 0;
+}
+
+static int plc_equals_ignore_case(const char *a, const char *b)
+{
+	unsigned char ca;
+	unsigned char cb;
+
+	if (!a || !b) {
+		return 0;
+	}
+
+	while (*a && *b) {
+		ca = (unsigned char)tolower((unsigned char)*a);
+		cb = (unsigned char)tolower((unsigned char)*b);
+		if (ca != cb) {
+			return 0;
+		}
+		++a;
+		++b;
+	}
+
+	return *a == '\0' && *b == '\0';
+}
+
+static int plc_parse_bool_text(const char *text, int *out)
+{
+	long value;
+	char *end = NULL;
+
+	if (!text || !out) {
+		return 0;
+	}
+
+	value = strtol(text, &end, 10);
+	if (end != text) {
+		while (end && *end && isspace((unsigned char)*end)) {
+			++end;
+		}
+		if (end && *end == '\0') {
+			*out = (value != 0);
+			return 1;
+		}
+	}
+
+	if (plc_equals_ignore_case(text, "true") || plc_equals_ignore_case(text, "on") ||
+	    plc_equals_ignore_case(text, "yes")) {
+		*out = 1;
+		return 1;
+	}
+
+	if (plc_equals_ignore_case(text, "false") || plc_equals_ignore_case(text, "off") ||
+	    plc_equals_ignore_case(text, "no")) {
+		*out = 0;
+		return 1;
+	}
+
+	return 0;
+}
+
+static int plc_parse_int_text(const char *text, int *out)
+{
+	char *end = NULL;
+	long value;
+
+	if (!text || !out) {
+		return 0;
+	}
+
+	value = strtol(text, &end, 10);
+	if (end == text) {
+		return 0;
+	}
+
+	while (end && *end && isspace((unsigned char)*end)) {
+		++end;
+	}
+
+	if (end && *end != '\0') {
+		return 0;
+	}
+
+	*out = (int)value;
+	return 1;
+}
+
+static int plc_basic_param_apply(const char *key, const char *value, void *user_data)
+{
+	MS2PlcConfig *config = (MS2PlcConfig *)user_data;
+	int int_value;
+
+	if (!key || !value || !user_data) {
+		return -1;
+	}
+
+	if (plc_equals_ignore_case(key, "SampleRate")) {
+		if (!plc_parse_int_text(value, &int_value) || int_value <= 0) {
+			return -1;
+		}
+		config->sample_rate = int_value;
+		return 0;
+	}
+
+	if (plc_equals_ignore_case(key, "Channel")) {
+		if (!plc_parse_int_text(value, &int_value) || int_value <= 0 || int_value > 2) {
+			return -1;
+		}
+		config->channel_count = int_value;
+		return 0;
+	}
+
+	return 0;
+}
+
+static int plc_module_param_apply(const char *key, const char *value, void *user_data)
+{
+	MS2PlcConfig *config = (MS2PlcConfig *)user_data;
+	int bool_value;
+	int int_value;
+
+	if (!key || !value || !user_data) {
+		return -1;
+	}
+
+	if (plc_equals_ignore_case(key, "plc_bypass")) {
+		if (!plc_parse_bool_text(value, &bool_value)) {
+			return -1;
+		}
+		config->bypass = bool_value ? true : false;
+		return 0;
+	}
+
+	if (plc_equals_ignore_case(key, "plc_buffer_ms")) {
+		if (!plc_parse_int_text(value, &int_value) || int_value <= 0) {
+			return -1;
+		}
+		config->plc_buffer_ms = int_value;
+		return 0;
+	}
+
+	return 0;
+}
+
+int ms2_plc_config_load_from_file(MS2PlcConfig *config, const char *path)
+{
+	const zzzt_audio_param_binding_t bindings[] = {
+	    {"Basic", plc_basic_param_apply, config},
+	    {"PLC", plc_module_param_apply, config},
+	};
+
+	if (!config || !path) {
+		return -1;
+	}
+
+	return zzzt_audio_param_load_file(path, bindings, sizeof(bindings) / sizeof(bindings[0]));
 }

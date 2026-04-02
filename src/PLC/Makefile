@@ -7,7 +7,7 @@ LDLIBS ?= -lm
 
 CPPFLAGS += -I../../include
 
-SRCS := main.c ms2_plc_process.c
+SRCS := main.c ms2_plc_process.c ../zzztAudio_param_load.c
 OBJS := $(SRCS:.c=.o)
 
 .PHONY: all clean
