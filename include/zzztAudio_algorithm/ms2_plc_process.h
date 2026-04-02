@@ -16,12 +16,19 @@
 typedef struct {
 	int sample_rate;
 	int frame_ms;
+	int channel_count;
+	bool bypass;
 	int transition_delay_ms;
 	int plc_buffer_ms;
 	int plc_decrease_start_ms;
 	int max_plc_ms;
 	float energy_attenuation;
 } MS2PlcConfig;
+
+typedef struct {
+	double re;
+	double im;
+} MS2Complex;
 
 typedef struct {
 	MS2PlcConfig config;
@@ -34,9 +41,21 @@ typedef struct {
 	size_t plc_out_samples;
 	size_t plc_index;
 	size_t plc_samples_used;
+	/* Fast FFT (Bluestein + radix-2), allocated in ms2_plc_init */
+	MS2Complex *fft_hfft_n;
+	MS2Complex *fft_hfft_2n;
+	MS2Complex *fft_work;
+	MS2Complex *fft_line_n;
+	MS2Complex *fft_line_2n;
+	double *fft_time_2n;
+	int16_t *continuity_slide_scratch;
+	size_t fft_L_n;
+	size_t fft_L_2n;
+	size_t fft_L_max;
 } MS2PlcState;
 
 void ms2_plc_config_reset(MS2PlcConfig *config, int sample_rate, int frame_ms);
+int ms2_plc_config_load_from_file(MS2PlcConfig *config, const char *path);
 int ms2_plc_init(MS2PlcState *state, const MS2PlcConfig *config);
 void ms2_plc_uninit(MS2PlcState *state);
 void ms2_plc_transition_mix(int16_t *inout_buffer, const int16_t *continuity_buffer, uint16_t fading_sample_nbr);
