@@ -1,0 +1,4 @@
+sample_rate 16000
+theta 0.22
+channels 1
+format s16le

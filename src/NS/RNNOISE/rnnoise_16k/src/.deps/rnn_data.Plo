@@ -1,0 +1,28 @@
+src/rnn_data.lo: src/rnn_data.c config.h src/rnn.h src/opus_types.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/lib/gcc/arm-sigmastar-linux-uclibcgnueabihf/9.1.0/include/stdint.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/stdint.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/features.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_config.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/sys/cdefs.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/bits/wchar.h \
+ /opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/bits/wordsize.h
+
+config.h:
+
+src/rnn.h:
+
+src/opus_types.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/lib/gcc/arm-sigmastar-linux-uclibcgnueabihf/9.1.0/include/stdint.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/stdint.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/features.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/bits/uClibc_config.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/sys/cdefs.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/bits/wchar.h:
+
+/opt/arm-sigmastar-linux-uclibcgnueabihf-9.1.0/arm-sigmastar-linux-uclibcgnueabihf/sysroot/usr/include/bits/wordsize.h:

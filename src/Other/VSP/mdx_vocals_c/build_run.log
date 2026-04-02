@@ -1,0 +1,5 @@
+=== build ===
+=== run ===
+wrote ../../../test/output_file/mdx_vocals_c_out.pcm samples 180818
+-rwxrwxr-x 1 fanvil fanvil  16224  4月  1 19:37 mdx_vocals_stream
+-rw-rw-r-- 1 fanvil fanvil 361636  4月  1 19:37 ../../../test/output_file/mdx_vocals_c_out.pcm
