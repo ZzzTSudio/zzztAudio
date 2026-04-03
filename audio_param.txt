@@ -218,6 +218,10 @@ drb_bypass=0
 drb_strength=0.1
 drb_noise_smooth=0.92
 
+[PS]
+ps_bypass=0
+ps_pitch_ctl=-6
+
 [PLC]
 plc_bypass=0
 plc_buffer_ms=30
