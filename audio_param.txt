@@ -218,6 +218,10 @@ drb_bypass=0
 drb_strength=0.1
 drb_noise_smooth=0.92
 
+[RVB]
+rvb_bypass=0
+rvb_mix=0.3
+
 [PS]
 ps_bypass=0
 ps_pitch_ctl=-6
