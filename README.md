@@ -21,6 +21,7 @@
 | **PS** | 传统变调模块：SoundTouch 变调，pitch_ctl为半音。 |
 | **RS** | 传统重采样模块：重采样与声道数变换。 |
 | **MS2PLC** | 传统丢包隐藏模块：Mediastreamer2 丢包隐藏（FFT 类 PLC），按帧标记是否丢包。 |
+| **WebRTCPLC** | 传统丢包隐藏模块：WebRTC NetEQ 的 Expand + Merge，按帧标记是否丢包（非回声消除）。 |
 
 ## 参数  `audio_param.txt`
 
@@ -39,4 +40,5 @@
 - **RVB**：`rvb_bypass`、`rvb_mix`；可选 `rvb_ir_path`（little-endian float32 单声道 IR；留空则用内置 IR）。采样率、声道与 `[Basic]` 一致；帧长固定 10 ms，不由参数表配置。参数在 `src/RVB/main.c` 中从 `audio_param.txt` 加载。  
 - **PS**：`ps_pitch_ctl`（半音，通常负数压低）。  
 - **RS**：源/目标采样率、声道数、`rs_bypass`。  
-- **PLC**：`plc_buffer_ms`；其余默认见 `ms2_plc_process.h` 宏（过渡延迟、最大补偿时长、能量衰减等）。
+- **PLC / MS2PLC**：`plc_buffer_ms`；其余默认见 `ms2_plc_process.h` 宏（过渡延迟、最大补偿时长、能量衰减等）。构建：`cd src/PLC/MS2PLC && make`，生成 `plc_demo`。  
+- **WebRTCPLC**：`webrtc_plc_bypass`。构建：`cd src/PLC/WEBRTCPLC && make`，生成 `webrtc_plc_demo`；默认输入/丢包标记与 MS2PLC 相同（`test/demo_music_loss.pcm`、`test/demo_music_loss.txt`），输出 `test/output_file/webrtc_plc_output.pcm`。

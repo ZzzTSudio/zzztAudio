@@ -235,4 +235,7 @@ ps_pitch_ctl=-6
 plc_bypass=0
 plc_buffer_ms=30
 
+[WebRTCPLC]
+webrtc_plc_bypass=0
+
 

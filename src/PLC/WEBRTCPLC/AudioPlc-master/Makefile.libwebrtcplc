@@ -1,0 +1,95 @@
+# Shared library: WebRTC NetEQ Expand + Merge + SPL (for zzztAudio webrtc_plc)
+ROOT := $(abspath .)
+OBJDIR := $(ROOT)/.build_libwebrtcplc
+AUDIO_ROOT := $(abspath $(ROOT)/../../../..)
+
+CC ?= gcc
+CXX ?= g++
+
+WEBRTC_CPPFLAGS := -I$(ROOT) -DWEBRTC_POSIX -DWEBRTC_LINUX -DNDEBUG
+CFLAGS := -O2 -std=c11 -fPIC -Wall -Wextra $(WEBRTC_CPPFLAGS)
+CXXFLAGS := -O2 -std=c++14 -fPIC -Wall -Wextra -Wno-sign-compare \
+	-Wno-unused-parameter $(WEBRTC_CPPFLAGS)
+
+NETEQ_SRCS := \
+	neteq/audio_vector.cc \
+	neteq/audio_multi_vector.cc \
+	neteq/cross_correlation.cc \
+	neteq/background_noise.cc \
+	neteq/dsp_helper.cc \
+	neteq/random_vector.cc \
+	neteq/sync_buffer.cc \
+	neteq/expand.cc \
+	neteq/merge.cc
+
+BASE_SRCS := \
+	base/audio_frame.cc \
+	base/time_utils.cc \
+	base/channel_layout.cc \
+	base/zero_memory.cc
+
+SPL_CXX_SRCS := \
+	common_audio/signal_processing/dot_product_with_scale.cc
+
+FFT_SRC := common_audio/third_party/fft4g/fft4g.c
+
+SPL_SRCS := \
+	common_audio/signal_processing/auto_correlation.c \
+	common_audio/signal_processing/auto_corr_to_refl_coef.c \
+	common_audio/signal_processing/complex_bit_reverse.c \
+	common_audio/signal_processing/complex_fft.c \
+	common_audio/signal_processing/copy_set_operations.c \
+	common_audio/signal_processing/cross_correlation.c \
+	common_audio/signal_processing/division_operations.c \
+	common_audio/signal_processing/downsample_fast.c \
+	common_audio/signal_processing/energy.c \
+	common_audio/signal_processing/filter_ar.c \
+	common_audio/signal_processing/filter_ar_fast_q12.c \
+	common_audio/signal_processing/filter_ma_fast_q12.c \
+	common_audio/signal_processing/get_hanning_window.c \
+	common_audio/signal_processing/get_scaling_square.c \
+	common_audio/signal_processing/ilbc_specific_functions.c \
+	common_audio/signal_processing/levinson_durbin.c \
+	common_audio/signal_processing/lpc_to_refl_coef.c \
+	common_audio/signal_processing/min_max_operations.c \
+	common_audio/signal_processing/randomization_functions.c \
+	common_audio/signal_processing/real_fft.c \
+	common_audio/signal_processing/refl_coef_to_lpc.c \
+	common_audio/signal_processing/resample_48khz.c \
+	common_audio/signal_processing/resample_by_2.c \
+	common_audio/signal_processing/resample_by_2_internal.c \
+	common_audio/signal_processing/resample.c \
+	common_audio/signal_processing/resample_fractional.c \
+	common_audio/signal_processing/spl_init.c \
+	common_audio/signal_processing/spl_inl.c \
+	common_audio/signal_processing/splitting_filter.c \
+	common_audio/signal_processing/spl_sqrt.c \
+	common_audio/signal_processing/sqrt_of_one_minus_x_squared.c \
+	common_audio/signal_processing/vector_scaling_operations.c
+
+SPL_SQRT_SRC := common_audio/third_party/spl_sqrt_floor/spl_sqrt_floor.c
+
+CXX_OBJS := $(patsubst %.cc,$(OBJDIR)/%.o,$(NETEQ_SRCS) $(BASE_SRCS) $(SPL_CXX_SRCS))
+C_OBJS := $(patsubst %.c,$(OBJDIR)/%.o,$(FFT_SRC) $(SPL_SRCS) $(SPL_SQRT_SRC))
+
+LIB_SO := $(AUDIO_ROOT)/lib/libwebrtc_plc.so
+
+.PHONY: all clean
+
+all: $(LIB_SO)
+
+$(OBJDIR)/%.o: %.cc
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
+
+$(OBJDIR)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$(LIB_SO): $(CXX_OBJS) $(C_OBJS)
+	@mkdir -p $(dir $@)
+	$(CXX) -shared -Wl,-soname,libwebrtc_plc.so -o $@ $^ -lm
+
+clean:
+	rm -rf $(OBJDIR)
+	rm -f $(LIB_SO)
