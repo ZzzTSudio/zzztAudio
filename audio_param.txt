@@ -185,6 +185,11 @@ aec_bypass=0
 aec_delay_ms=10
 aec_skew=0
 
+[AEC3]
+aec3_bypass=0
+aec3_delay_ms=10
+aec3_buffer_delay_ms=0
+
 [DES]
 des_bypass=0
 des_freq_min_hz=4500
