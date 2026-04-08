@@ -238,4 +238,7 @@ plc_buffer_ms=30
 [WebRTCPLC]
 webrtc_plc_bypass=0
 
+[GtcrnNs]
+gtcrn_ns_bypass=0
+gtcrn_ns_model_path=../../../test/models/gtcrn_simple.onnx
 
